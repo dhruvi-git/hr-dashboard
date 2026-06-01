@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devgn Cinex - HR Analytics Dashboard</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="index.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PapaParse for CSV Parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- ApexCharts for Modern Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Filter Panel -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="logo-container">
+                    <div class="logo-main-text">
+                        <span class="silver">DE</span><span class="gold">V</span><span class="silver">GN</span>
+                    </div>
+                    <div class="logo-sub-text">Cinex</div>
+                </div>
+                <p class="brand-subtitle">HR Intelligence</p>
+            </div>
+
+            <!-- Department Filter -->
+            <div class="filter-group">
+                <span class="filter-label">Departments</span>
+                <div class="filter-list" id="dept-filter-list">
+                    <!-- Dynamic department filters will go here -->
+                </div>
+            </div>
+
+            <!-- Age Group Filter -->
+            <div class="filter-group">
+                <span class="filter-label">Age Groups</span>
+                <div class="filter-list" id="age-filter-list">
+                    <!-- Dynamic age filters will go here -->
+                </div>
+            </div>
+
+            <!-- Gender Filter -->
+            <div class="filter-group">
+                <span class="filter-label">Gender</span>
+                <div class="filter-list" id="gender-filter-list">
+                    <!-- Dynamic gender filters will go here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Panel -->
+        <main class="main-content">
+            <!-- Header Controls -->
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h2>Production Workforce Analytics</h2>
+                    <p>Interactive insights & attrition mapping for Devgn Cinex studios</p>
+                </div>
+                <div class="header-actions">
+                    <button class="reset-filters-btn" id="reset-all-btn">
+                        <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+                        Reset Filters
+                    </button>
+                </div>
+            </header>
+
+            <!-- KPIs Cards -->
+            <section class="kpi-container" id="kpi-panel">
+                <div class="kpi-card" style="--card-accent: var(--accent-blue)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Talent</span>
+                        <div class="kpi-icon"><i data-lucide="users" style="color: var(--accent-blue)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-total-emp">-</div>
+                    <div class="kpi-subtext">Cumulative headcount</div>
+                </div>
+
+                <div class="kpi-card" style="--card-accent: var(--accent-green)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Active Crews</span>
+                        <div class="kpi-icon"><i data-lucide="user-check" style="color: var(--accent-green)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-active-emp">-</div>
+                    <div class="kpi-subtext">Currently on roster</div>
+                </div>
+
+                <div class="kpi-card" style="--card-accent: var(--accent-red)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Attrition Count</span>
+                        <div class="kpi-icon"><i data-lucide="user-x" style="color: var(--accent-red)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-attr-count">-</div>
+                    <div class="kpi-subtext">Departed workforce</div>
+                </div>
+
+                <div class="kpi-card" style="--card-accent: var(--accent-gold)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Attrition Rate</span>
+                        <div class="kpi-icon"><i data-lucide="trending-up" style="color: var(--accent-gold)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-attr-rate">-</div>
+                    <div class="kpi-subtext">Rate of turnover</div>
+                </div>
+
+                <div class="kpi-card" style="--card-accent: var(--accent-purple)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Average Age</span>
+                        <div class="kpi-icon"><i data-lucide="calendar" style="color: var(--accent-purple)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-avg-age">-</div>
+                    <div class="kpi-subtext">Workforce age mean</div>
+                </div>
+
+                <div class="kpi-card" style="--card-accent: var(--accent-gold)">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Avg Tenure</span>
+                        <div class="kpi-icon"><i data-lucide="award" style="color: var(--accent-gold)"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpi-avg-exp">-</div>
+                    <div class="kpi-subtext">Years of experience</div>
+                </div>
+            </section>
+
+            <!-- Visual Charts Matrix -->
+            <section class="charts-grid">
+                <!-- Row 1 -->
+                <div class="chart-card span-8">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="bar-chart-3" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Attrition by Salary Slab
+                        </div>
+                    </div>
+                    <div class="chart-body" id="salary-chart"></div>
+                </div>
+
+                <div class="chart-card span-4">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="pie-chart" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Gender Attrition Split
+                        </div>
+                    </div>
+                    <div class="chart-body" id="gender-chart"></div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="donut" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Headcount & Attrition by Department
+                        </div>
+                    </div>
+                    <div class="chart-body" id="dept-chart"></div>
+                </div>
+
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="line-chart" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Attrition Rate Trend by Total Experience
+                        </div>
+                    </div>
+                    <div class="chart-body" id="experience-chart"></div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="chart-card span-4">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="bar-chart-2" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Age Group Distribution
+                        </div>
+                    </div>
+                    <div class="chart-body" id="age-dist-chart"></div>
+                </div>
+
+                <div class="chart-card span-8">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="grid" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Job Satisfaction & Attrition Matrix by Job Role
+                        </div>
+                    </div>
+                    <div class="chart-body" id="role-satisfaction-matrix-container" style="overflow-x: auto; display: block; width: 100%;">
+                        <table class="satisfaction-matrix" id="satisfaction-matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Job Role</th>
+                                    <th>1 (Low)</th>
+                                    <th>2 (Medium)</th>
+                                    <th>3 (High)</th>
+                                    <th>4 (Very High)</th>
+                                    <th>Total Attrition</th>
+                                </tr>
+                            </thead>
+                            <tbody id="satisfaction-matrix-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- NEW INTERACTIVE FEATURE: Workforce Retention Simulator & Strategy Recommendations -->
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="sliders" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Workforce Retention Simulator (Live What-If)
+                        </div>
+                    </div>
+                    <div class="simulator-panel">
+                        <div class="sim-metric-container">
+                            <div class="sim-metric-box">
+                                <span class="sim-metric-label">Current Attrition</span>
+                                <div class="sim-metric-val" id="sim-current-rate">-</div>
+                            </div>
+                            <div class="sim-metric-box highlight">
+                                <span class="sim-metric-label">Simulated Attrition</span>
+                                <div class="sim-metric-val gold-glow" id="sim-projected-rate">-</div>
+                            </div>
+                            <div class="sim-metric-box saved">
+                                <span class="sim-metric-label">Employees Retained</span>
+                                <div class="sim-metric-val" id="sim-saved-count">-</div>
+                            </div>
+                        </div>
+
+                        <div class="sim-sliders">
+                            <div class="slider-control">
+                                <div class="slider-info">
+                                    <label for="slider-salary">Proposed Salary Hike Increase</label>
+                                    <span id="val-salary">+0%</span>
+                                </div>
+                                <input type="range" id="slider-salary" min="0" max="15" value="0" step="1">
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-info">
+                                    <label for="slider-wlb">Boost Work-Life Balance / Environment</label>
+                                    <span id="val-wlb">No Change</span>
+                                </div>
+                                <input type="range" id="slider-wlb" min="0" max="3" value="0" step="1">
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-info">
+                                    <label for="slider-overtime">Reduce Overtime Operations</label>
+                                    <span id="val-overtime">0% Less</span>
+                                </div>
+                                <input type="range" id="slider-overtime" min="0" max="100" value="0" step="10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card span-6">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <i data-lucide="shield-alert" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+                            Retention Strategy & Risk Alerts
+                        </div>
+                    </div>
+                    <div class="alerts-panel" id="retention-alerts-container">
+                        <!-- Dynamic risk alert list -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employee Explorer Section -->
+            <section class="explorer-card">
+                <div class="explorer-header">
+                    <div class="explorer-title">
+                        <h3>Employee Roster Explorer</h3>
+                        <p>Search, filter, and drill down into detailed profile metrics</p>
+                    </div>
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="employee-search" class="search-input" placeholder="Search by Employee ID or Job Role...">
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Emp ID</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Department</th>
+                                <th>Job Role</th>
+                                <th>Total Experience</th>
+                                <th>Years at Company</th>
+                                <th>Satisfaction</th>
+                                <th>Attrition</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body">
+                            <!-- Dynamic rows loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="pagination">
+                    <div class="pagination-info" id="pagination-status">
+                        Showing 0 to 0 of 0 employees
+                    </div>
+                    <div class="pagination-buttons">
+                        <button class="page-btn" id="btn-prev-page" disabled>Previous</button>
+                        <button class="page-btn" id="btn-next-page" disabled>Next</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script src="app.js"></script>
+</body>
+</html>
